@@ -13,15 +13,30 @@ on:
         default: 'warning'
 
 jobs:
-  publish:
+  test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 12
-      - run: npm install
+          node-version: 20
+      - run: npm ci --legacy-peer-deps
       - run: npm run test-unit
+
+  publish:
+    # Never publish from pull requests or other branches.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
       - name:  'Automated Version Bump'
         uses:  'phips28/gh-action-bump-version@master'
         env:
