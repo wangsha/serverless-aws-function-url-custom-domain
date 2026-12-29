@@ -29,7 +29,7 @@
     "waf"
   ],
   "peerDependencies": {
-    "serverless": "3.x"
+    "serverless": "3.x || 4.x"
   },
   "engines": {
     "node": ">=18"
