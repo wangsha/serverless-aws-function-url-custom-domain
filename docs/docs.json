@@ -9,7 +9,12 @@
     "dark": "#064E3B"
   },
   "contextual": {
-    "options": ["copy", "view", "chatgpt", "claude"]
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude"
+    ]
   },
   "agentSetup": [
     {
@@ -22,7 +27,10 @@
     "groups": [
       {
         "group": "Get Started",
-        "pages": ["index", "walkthrough"]
+        "pages": [
+          "index",
+          "walkthrough"
+        ]
       }
     ]
   },
