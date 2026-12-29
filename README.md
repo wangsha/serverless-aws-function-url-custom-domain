@@ -245,4 +245,4 @@ described in [SECURITY.md][security].
 [security-policy]: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html
 [directory]: https://www.serverless.com/plugins/serverless-aws-function-url-custom-domain
 [releases]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/releases
-[walkthrough]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/blob/main/docs/walkthrough.md
+[walkthrough]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/blob/main/docs/walkthrough.mdx

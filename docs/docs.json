@@ -1,0 +1,41 @@
+{
+  "$schema": "https://context7.com/schema/docs7.json",
+  "theme": "mint",
+  "name": "Function URL",
+  "description": "Add a custom domain to an AWS Lambda function URL, without API Gateway.",
+  "colors": {
+    "primary": "#10B981",
+    "light": "#ECFDF5",
+    "dark": "#064E3B"
+  },
+  "contextual": {
+    "options": ["copy", "view", "chatgpt", "claude"]
+  },
+  "agentSetup": [
+    {
+      "title": "Copy prompt",
+      "description": "Paste it into a coding agent that has Context7.",
+      "copy": "Add a custom domain to my Lambda function URL with serverless-aws-function-url-custom-domain. use context7"
+    }
+  ],
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": ["index", "walkthrough"]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/wangsha/serverless-aws-function-url-custom-domain"
+      },
+      {
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/serverless-aws-function-url-custom-domain"
+      }
+    ]
+  }
+}
