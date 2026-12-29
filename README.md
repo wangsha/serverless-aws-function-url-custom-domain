@@ -74,6 +74,9 @@ xxxxx.cloudfront.net (CNAME: app.yourdomain.com)
 
 The first deployment can take several minutes while CloudFront is set up.
 
+Starting from scratch? Follow the [step-by-step walkthrough][walkthrough], which
+also covers the certificate.
+
 ## Settings
 
 All settings go under `custom.urlDomain`.
@@ -211,7 +214,6 @@ described in [SECURITY.md][security].
 - [AWS Lambda function URLs][function-urls]
 - [Serverless plugin directory page][directory]
 - [Release notes][releases]
-- [Example setup from 2022, step by step][walkthrough]
 
 ## License
 
@@ -243,4 +245,4 @@ described in [SECURITY.md][security].
 [security-policy]: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html
 [directory]: https://www.serverless.com/plugins/serverless-aws-function-url-custom-domain
 [releases]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/releases
-[walkthrough]: https://medium.com/@walid.karray/configuring-a-custom-domain-for-aws-lambda-function-url-with-serverless-framework-c0d78abdc253
+[walkthrough]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/blob/main/docs/walkthrough.md
