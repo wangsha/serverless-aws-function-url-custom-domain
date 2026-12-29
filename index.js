@@ -79,8 +79,48 @@ class ServerlessAWSFunctionURLCustomDomainPlugin {
     });
     var output = Mustache.render(JSON.stringify(resources), config);
     output = JSON.parse(output)
-    output['Resources']['CloudFrontDistribution']['Properties']['DistributionConfig']['Aliases'] = config['domains']
+    const distributionConfig = output['Resources']['CloudFrontDistribution']['Properties']['DistributionConfig'];
+    distributionConfig['Aliases'] = config['domains']
+    this.applyOptionalSettings(distributionConfig, config);
     return output;
+  }
+
+  // Values are assigned after rendering so they can also be CloudFormation intrinsic functions.
+  applyOptionalSettings(distributionConfig, config) {
+    const {
+      originReadTimeout, webAclId, minimumProtocolVersion, cachePolicyId, originRequestPolicyId,
+    } = config;
+
+    if (!_.isNil(originReadTimeout)) {
+      const timeout = Number(originReadTimeout);
+      if (!Number.isInteger(timeout) || timeout < 1 || timeout > 120) {
+        throw new Error('urlDomain.originReadTimeout must be a whole number of seconds between 1 and 120');
+      }
+      distributionConfig.Origins[0].CustomOriginConfig.OriginReadTimeout = timeout;
+    }
+
+    if (webAclId) {
+      distributionConfig.WebACLId = webAclId;
+    }
+
+    if (minimumProtocolVersion) {
+      distributionConfig.ViewerCertificate.MinimumProtocolVersion = minimumProtocolVersion;
+    }
+
+    if (originRequestPolicyId && !cachePolicyId) {
+      throw new Error('urlDomain.originRequestPolicyId requires urlDomain.cachePolicyId');
+    }
+
+    if (cachePolicyId) {
+      const behavior = distributionConfig.DefaultCacheBehavior;
+      // CloudFront rejects these legacy settings in combination with a cache policy.
+      delete behavior.ForwardedValues;
+      delete behavior.DefaultTTL;
+      behavior.CachePolicyId = cachePolicyId;
+      if (originRequestPolicyId) {
+        behavior.OriginRequestPolicyId = originRequestPolicyId;
+      }
+    }
   }
 
   getRoute53Resources(config) {

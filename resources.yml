@@ -41,6 +41,7 @@ Resources:
               - Accept
               - x-api-key
               - Authorization
+              - User-Agent
             Cookies:
               Forward: all
         Aliases: "{{{ domains }}}"

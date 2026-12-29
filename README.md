@@ -31,13 +31,38 @@ custom:
       - ${env:SUBDOMAIN}-alt.yourdomain.com  # custom domain 2
     hostedZoneName: yourdomain.com.  # your domain Route 53 hosted zone name
     certificateArn: 'arn:aws:acm:us-east-1:xxxxx:certificate/xxxxx' # need to be located at NVirgina
-    route53: false # disable route 53 integration
+    route53: true # create the Route 53 records (default); set to false to manage DNS yourself
 functions:
   api:
     handler: wsgi_handler.handler
     url: true # activate function URL!
 
 ```
+
+### Optional settings
+
+All of these go under `custom.urlDomain`:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `route53` | `true` | Create Route 53 alias records for `domains`. |
+| `originReadTimeout` | `30` (CloudFront default) | Seconds CloudFront waits for a response from the function, from 1 to 120. Set the function's own `timeout` high enough too. |
+| `webAclId` | none | AWS WAF web ACL to attach. For WAFv2, use the ARN of a web ACL with `CLOUDFRONT` scope, created in `us-east-1`. |
+| `minimumProtocolVersion` | `TLSv1.2_2021` | CloudFront [security policy](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html) for viewer connections. |
+| `cachePolicyId` | none | CloudFront cache policy. Replaces the plugin's built-in forwarding and caching settings. |
+| `originRequestPolicyId` | none | CloudFront origin request policy. Requires `cachePolicyId`. |
+
+By default the function receives all query strings and cookies, plus the `Accept`, `x-api-key`, `Authorization` and `User-Agent` headers. To forward every viewer header except `Host`, use the AWS managed policies:
+
+```yaml
+custom:
+  urlDomain:
+    # ...
+    cachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # CachingDisabled
+    originRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # AllViewerExceptHostHeader
+```
+
+`CachingDisabled` also turns off CloudFront caching and compression. Do not use a policy that forwards the `Host` header, because Lambda function URLs reject it.
 
 ### Deploy
 ```javascript
