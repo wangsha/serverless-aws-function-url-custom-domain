@@ -1,0 +1,185 @@
+---
+title: Walkthrough
+description: Go from an empty folder to a Lambda function on your own domain, without API Gateway
+---
+
+An AWS Lambda function URL is the quickest way to put a function on the internet, but its address is long and random:
+
+```text
+https://<random-id>.lambda-url.us-east-1.on.aws/
+```
+
+Function URLs have no custom domain setting of their own. This guide uses the plugin to put CloudFront in front of the function and point Route 53 at it. It uses Serverless Framework 4. Version 3 works too.
+
+## Do You Need API Gateway Instead?
+
+|                                                       | Function URL + CloudFront                                        | API Gateway                                                                               |
+| ----------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Custom domain                                         | With CloudFront, as in this guide                                | Built in                                                                                  |
+| Longest wait for a response                           | 120 seconds, or more with a CloudFront quota increase            | 30 seconds for HTTP APIs. 29 seconds by default for REST APIs, which some types can raise |
+| Charge for the endpoint                               | None for the function URL. CloudFront usage is billed separately | Per request                                                                               |
+| Usage plans, request validation, per-route throttling | No                                                               | Yes, depending on the API type                                                            |
+
+A function URL is a good fit if your function does its own routing, for example with Express, FastAPI or Flask, or needs more than 30 seconds to answer. If you need usage plans or request validation, use API Gateway.
+
+## Before You Start
+
+You need:
+
+- Node.js and an AWS account with credentials set up
+- A domain whose DNS is in a Route 53 public hosted zone
+- A Serverless Framework account, which version 4 asks you to sign in to
+
+## Set Up Your Domain
+
+<Steps titleSize="h3">
+  <Step title="Get a certificate in us-east-1">
+    CloudFront only accepts certificates from `us-east-1`. If you don't have one that covers your domain, request it:
+
+    ```bash
+    aws acm request-certificate \
+      --region us-east-1 \
+      --domain-name app.example.com \
+      --validation-method DNS
+    ```
+
+    Open the certificate in the AWS Certificate Manager console, choose **Create records in Route 53**, and wait until its status is **Issued**. Copy its ARN.
+
+  </Step>
+  <Step title="Create the project">
+    ```bash
+    mkdir my-api && cd my-api
+    npm init -y
+    npm install --save-dev serverless@4 serverless-aws-function-url-custom-domain
+    ```
+  </Step>
+  <Step title="Add the function">
+    ```js handler.js
+    exports.main = async (event) => ({
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        message: "Hello from my own domain",
+        userAgent: event.headers["user-agent"],
+      }),
+    });
+    ```
+  </Step>
+  <Step title="Configure the service">
+    Replace the domain, hosted zone and certificate ARN with your own.
+
+    ```yaml serverless.yml
+    service: my-api
+    frameworkVersion: "4"
+
+    provider:
+      name: aws
+      region: us-east-1 # any region works for the function
+      runtime: nodejs22.x
+
+    plugins:
+      - serverless-aws-function-url-custom-domain
+
+    custom:
+      urlDomain:
+        domains:
+          - app.example.com
+        hostedZoneName: example.com. # keep the trailing dot
+        certificateArn: arn:aws:acm:us-east-1:123456789012:certificate/xxxxx
+
+    functions:
+      api:
+        handler: handler.main
+        url: true # creates the function URL
+    ```
+
+  </Step>
+  <Step title="Deploy">
+    ```bash
+    npx serverless deploy
+    ```
+
+    The first deployment takes a few minutes, because CloudFront has to set up the distribution.
+
+  </Step>
+  <Step title="Try it">
+    ```bash
+    curl https://app.example.com/
+    ```
+
+    ```json
+    {"message":"Hello from my own domain","userAgent":"curl/8.14.1"}
+    ```
+
+    HTTP requests are redirected to HTTPS. If the name doesn't resolve yet, give DNS a few minutes.
+
+  </Step>
+</Steps>
+
+## Allow Responses Longer Than 30 Seconds
+
+CloudFront waits 30 seconds for a response by default. Raise that limit and the function's own timeout together:
+
+```yaml serverless.yml
+custom:
+  urlDomain:
+    # ...
+    originReadTimeout: 120
+
+functions:
+  api:
+    handler: handler.main
+    timeout: 120
+    url: true
+```
+
+## Add AWS WAF
+
+Create a WAFv2 web ACL with `CLOUDFRONT` scope in `us-east-1`, then attach it:
+
+```yaml serverless.yml
+custom:
+  urlDomain:
+    # ...
+    webAclId: arn:aws:wafv2:us-east-1:123456789012:global/webacl/my-acl/xxxxx
+```
+
+<Warning>
+  The original function URL stays public. Anyone who finds it can skip
+  CloudFront, and your WAF rules with it. Check authentication in your
+  function's code as well.
+</Warning>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="CloudFront rejects the certificate">
+    Check that it's in `us-east-1`, has been issued, and covers every name in
+    `domains`.
+  </Accordion>
+  <Accordion title="The domain doesn't resolve">
+    Check that `hostedZoneName` matches your zone, including the trailing dot,
+    and that `route53` isn't set to `false`. That setting turns off the DNS
+    records.
+  </Accordion>
+  <Accordion title="Requests fail with a 504 after 30 seconds">
+    Raise `originReadTimeout` and the function's `timeout`.
+  </Accordion>
+  <Accordion title="A header doesn't reach the function">
+    By default the plugin forwards `Accept`, `Authorization`, `x-api-key` and
+    `User-Agent`, plus all cookies and query strings. See [how to forward the
+    rest](https://github.com/wangsha/serverless-aws-function-url-custom-domain#forward-all-headers).
+  </Accordion>
+</AccordionGroup>
+
+## Clean Up
+
+```bash
+npx serverless remove
+```
+
+This deletes the function, the CloudFront distribution and the DNS records. Your certificate and hosted zone stay.
+
+## Need Help?
+
+[Open an issue](https://github.com/wangsha/serverless-aws-function-url-custom-domain/issues) on GitHub. AWS also has a guide to [choosing between function URLs and API Gateway](https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html).

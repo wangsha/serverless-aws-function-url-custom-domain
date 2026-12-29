@@ -11,6 +11,7 @@ adds a CloudFront distribution and Route 53 records for it.
 
 - `index.js`: the whole plugin. It has no runtime dependencies; keep it so.
 - `index.test.js`: tests, using Node's built-in test runner.
+- `docs/`: documentation site in Docs7 (Mintlify-compatible) format.
 - `.github/workflows/main.yml`: tests and npm publishing.
 - `.github/workflows/`: also CodeQL, OpenSSF Scorecard and FOSSA license scans.
 

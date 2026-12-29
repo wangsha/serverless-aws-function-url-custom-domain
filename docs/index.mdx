@@ -1,0 +1,57 @@
+---
+title: Overview
+description: Add a custom domain to an AWS Lambda function URL, without API Gateway
+---
+
+`serverless-aws-function-url-custom-domain` is a Serverless Framework plugin. When you deploy, it adds a CloudFront distribution and Route 53 records to your service, so your function answers on your own domain.
+
+```text
+app.example.com -> Route 53 -> CloudFront -> Lambda function URL
+```
+
+It works with Serverless Framework 3 and 4, and has no runtime dependencies.
+
+## Install
+
+```bash
+npm install --save-dev serverless-aws-function-url-custom-domain
+```
+
+## Configure
+
+```yaml serverless.yml
+plugins:
+  - serverless-aws-function-url-custom-domain
+
+custom:
+  urlDomain:
+    domains:
+      - app.example.com
+    hostedZoneName: example.com. # keep the trailing dot
+    certificateArn: arn:aws:acm:us-east-1:123456789012:certificate/xxxxx
+
+functions:
+  api:
+    handler: handler.main
+    url: true # creates the function URL
+```
+
+<Warning>
+  The certificate must be in `us-east-1`, whichever region your function runs
+  in.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Walkthrough" icon="rocket" href="/walkthrough">
+    Go from an empty folder to a function on your own domain
+  </Card>
+  <Card
+    title="All settings"
+    icon="gear"
+    href="https://github.com/wangsha/serverless-aws-function-url-custom-domain#settings"
+  >
+    Timeouts, WAF, TLS and cache policies
+  </Card>
+</CardGroup>
