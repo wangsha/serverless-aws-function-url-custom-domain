@@ -18,6 +18,7 @@ adds a CloudFront distribution and Route 53 records for it.
 
 ```bash
 npm ci
+npm run format
 npm run lint
 npm test
 ```

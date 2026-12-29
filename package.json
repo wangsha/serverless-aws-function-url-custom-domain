@@ -8,7 +8,8 @@
     "url": "git+https://github.com/wangsha/serverless-aws-function-url-custom-domain.git"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . && prettier --check \"*.js\"",
+    "format": "prettier --write \"*.js\"",
     "test": "node --test"
   },
   "author": "wangsha",
@@ -37,7 +38,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.1"
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
   },
   "homepage": "https://github.com/wangsha/serverless-aws-function-url-custom-domain#readme",
   "bugs": {
