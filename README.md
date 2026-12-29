@@ -72,8 +72,9 @@ custom:
     originRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
 ```
 
-`CachingDisabled` also turns off CloudFront caching and compression. Do not use a
-policy that forwards the `Host` header, because Lambda function URLs reject it.
+`CachingDisabled` also turns off CloudFront caching and compression. Do not use
+a policy that forwards the `Host` header, because Lambda function URLs reject
+it.
 
 ### Deploy
 ```javascript
