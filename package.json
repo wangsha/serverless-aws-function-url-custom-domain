@@ -1,6 +1,6 @@
 {
   "name": "serverless-aws-function-url-custom-domain",
-  "version": "0.9.32",
+  "version": "0.9.33",
   "description": "Serverless Framework plugin that gives AWS Lambda function URLs a custom domain with CloudFront and Route 53, without API Gateway.",
   "main": "index.js",
   "repository": {
