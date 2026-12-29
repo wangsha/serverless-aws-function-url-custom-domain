@@ -1,49 +1,93 @@
-[![serverless](http://public.serverless.com/badges/v3.svg)](http://www.serverless.com)
-[![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)]([https://raw.githubusercontent.com/Droplr/serverless-api-cloudfront/master/LICENSE](https://raw.githubusercontent.com/wangsha/serverless-aws-function-url-custom-domain/main/LICENSE))
-[![npm version](https://badge.fury.io/js/serverless-aws-function-url-custom-domain.svg)](https://badge.fury.io/js/serverless-aws-function-url-custom-domain)
-[![npm downloads](https://img.shields.io/npm/dt/serverless-aws-function-url-custom-domain.svg?style=flat)](https://www.npmjs.com/package/serverless-aws-function-url-custom-domain)
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-
-
 # serverless-aws-function-url-custom-domain
 
-Automatically creates AWS CloudFront distribution and Route 53 records to AWS Lambda with [Function URL](https://aws.amazon.com/fr/blogs/aws/announcing-aws-lambda-function-urls-built-in-https-endpoints-for-single-function-microservices/) (no api gateway).
+[![npm version][version-badge]][npm]
+[![Weekly downloads][weekly-badge]][npm]
+[![Monthly downloads][monthly-badge]][npm]
+[![Yearly downloads][yearly-badge]][stats]
+[![CI][ci-badge]][ci]
+[![CodeQL][codeql-badge]][codeql]
+[![FOSSA license scan][fossa-badge]][fossa]
+[![OpenSSF Scorecard][scorecard-badge]][scorecard]
+[![Context7 docs][context7-badge]][context7]
+[![MIT license][license-badge]](LICENSE)
 
-## Installation
+Give an AWS Lambda [function URL][function-urls] your own domain, without API
+Gateway. This [Serverless Framework][serverless] plugin adds a CloudFront
+distribution and Route 53 records to your service when you deploy.
+
+```text
+app.yourdomain.com -> Route 53 -> CloudFront -> Lambda function URL
+```
+
+- Several domains for one function
+- Response timeouts of up to 120 seconds
+- Optional AWS WAF, TLS policy and CloudFront cache policies
+- No runtime dependencies
+
+## Requirements
+
+- Serverless Framework 3
+- Node.js 18 or later
+- An AWS Certificate Manager certificate for your domains, **in `us-east-1`**.
+  CloudFront requires that region, whichever one your service uses.
+- A Route 53 hosted zone, unless you manage DNS elsewhere
+
+## Quick start
+
+Install the plugin:
+
 ```bash
 npm install --save-dev serverless-aws-function-url-custom-domain
 ```
 
-## Configuration
-This plugin assumes your domain is hosted and managed with AWS Route53. SSL certificate is managed via certificate manager.
+Add it to `serverless.yml`:
 
 ```yaml
-# add in your serverless.yml
-
 plugins:
   - serverless-aws-function-url-custom-domain
-
 
 custom:
   urlDomain:
     domains:
-      - ${env:SUBDOMAIN}.yourdomain.com  # custom domain 1
-      - ${env:SUBDOMAIN}-alt.yourdomain.com  # custom domain 2
-    hostedZoneName: yourdomain.com.  # your domain Route 53 hosted zone name
-    certificateArn: 'arn:aws:acm:us-east-1:xxxxx:certificate/xxxxx' # need to be located at NVirgina
-    route53: true # create DNS records (default), false to manage them yourself
+      - app.yourdomain.com
+    hostedZoneName: yourdomain.com. # keep the trailing dot
+    certificateArn: arn:aws:acm:us-east-1:123456789012:certificate/xxxxx
+
 functions:
   api:
-    handler: wsgi_handler.handler
-    url: true # activate function URL!
-
+    handler: handler.main
+    url: true # creates the function URL
 ```
 
-### Optional settings
+Deploy, then look up the CloudFront address:
 
-All of these go under `custom.urlDomain`:
+```bash
+serverless deploy
+serverless info --verbose
+```
 
-- `route53` (default `true`): create Route 53 alias records for `domains`.
+```text
+CloudFront domain name
+xxxxx.cloudfront.net (CNAME: app.yourdomain.com)
+```
+
+The first deployment can take several minutes while CloudFront is set up.
+
+## Settings
+
+All settings go under `custom.urlDomain`.
+
+### Required
+
+- `domains`: list of domains to serve. The certificate must cover all of them.
+- `certificateArn`: ARN of the certificate in `us-east-1`.
+- `hostedZoneName`: Route 53 hosted zone, with a trailing dot. Not needed when
+  `route53` is `false`.
+
+### Optional
+
+- `route53` (default `true`): create Route 53 alias records for `domains`. Set
+  it to `false` to manage DNS yourself.
 - `originReadTimeout` (CloudFront default `30`): seconds CloudFront waits for a
   response from the function, from 1 to 120. Set the function's own `timeout`
   high enough too.
@@ -56,7 +100,9 @@ All of these go under `custom.urlDomain`:
 - `originRequestPolicyId` (default none): CloudFront origin request policy.
   Requires `cachePolicyId`.
 
-[security-policy]: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html
+## Recipes
+
+### Forward all headers
 
 By default the function receives all query strings and cookies, plus the
 `Accept`, `x-api-key`, `Authorization` and `User-Agent` headers. To forward
@@ -76,45 +122,116 @@ custom:
 a policy that forwards the `Host` header, because Lambda function URLs reject
 it.
 
-### Deploy
-```javascript
-serverless deploy
+### Allow slow responses
+
+```yaml
+custom:
+  urlDomain:
+    # ...
+    originReadTimeout: 120
+
+functions:
+  api:
+    handler: handler.main
+    timeout: 120
+    url: true
 ```
 
-### Inspect Result
-```javascript
-serverless info --verbose
+### Change other CloudFront settings
+
+The distribution is a normal CloudFormation resource, `CloudFrontDistribution`,
+so you can extend it or override the plugin's values:
+
+```yaml
+resources:
+  Resources:
+    CloudFrontDistribution:
+      Properties:
+        DistributionConfig:
+          IPV6Enabled: true
+          PriceClass: PriceClass_All # the plugin's default is PriceClass_100
 ```
+
+## Good to know
+
+- **The function URL stays public.** Requests sent straight to it bypass
+  CloudFront, including any web ACL. Do not rely on WAF alone to protect the
+  function.
+- Each service gets one distribution. If several functions have a URL, only the
+  last one in the compiled template gets the custom domain.
+- Removing the service also deletes the distribution and DNS records.
+
+## IAM permissions
+
+The credentials you deploy with need these permissions, as well as the ones
+Serverless already uses:
+
+- `cloudfront:CreateDistribution`
+- `cloudfront:GetDistribution`
+- `cloudfront:UpdateDistribution`
+- `cloudfront:DeleteDistribution`
+- `cloudfront:TagResource`
+- `route53:ListHostedZones`
+- `route53:ChangeResourceRecordSets`
+- `route53:GetHostedZone`
+- `route53:ListResourceRecordSets`
+- `acm:ListCertificates`
+
+## Using it with coding agents
+
+Agents can read these docs through [Context7][context7], using the library ID
+`/wangsha/serverless-aws-function-url-custom-domain`. For example:
+
+```text
+Add a custom domain to my Lambda function URL with
+serverless-aws-function-url-custom-domain. use context7
+```
+
+Agents working on the plugin itself should follow [AGENTS.md](AGENTS.md).
+
+## Download stats
+
+The badges at the top show live npm downloads for the last week, month and
+year. See the [download history chart][stats] for the trend.
+
+## Contributing
 
 ```bash
-Output:
-
-
-CloudFront domain name
-  xxxxx.cloudfront.net (CNAME: ${env:SUBDOMAIN}.yourdomain.com)
-
+npm ci
+npm run lint
+npm test
 ```
 
-### IAM Policy
-
-In order to make this plugin work as expected a few additional IAM Policies might be needed on your AWS profile.
-
-More specifically this plugin needs the following policies attached:
-
-  * `cloudfront:CreateDistribution`
-  * `cloudfront:GetDistribution`
-  * `cloudfront:UpdateDistribution`
-  * `cloudfront:DeleteDistribution`
-  * `cloudfront:TagResource`
-  * `route53:ListHostedZones`
-  * `route53:ChangeResourceRecordSets`
-  * `route53:GetHostedZone`
-  * `route53:ListResourceRecordSets`
-  * `acm:ListCertificates`
-
-You can read more about IAM profiles and policies in the [Serverless documentation](https://serverless.com/framework/docs/providers/aws/guide/credentials#creating-aws-access-keys).
-
+Merging to `main` publishes a new version to npm. Report vulnerabilities as
+described in [SECURITY.md](SECURITY.md).
 
 ## References
-  - [serverless framework example integration](https://medium.com/@walid.karray/configuring-a-custom-domain-for-aws-lambda-function-url-with-serverless-framework-c0d78abdc253)
-  - [AWS Lambda Function URLs](https://aws.amazon.com/fr/blogs/aws/announcing-aws-lambda-function-urls-built-in-https-endpoints-for-single-function-microservices/)
+
+- [AWS Lambda function URLs][function-urls]
+- [Example setup, step by step][walkthrough]
+
+## License
+
+[MIT](LICENSE)
+
+[npm]: https://www.npmjs.com/package/serverless-aws-function-url-custom-domain
+[stats]: https://npm-stat.com/charts.html?package=serverless-aws-function-url-custom-domain
+[version-badge]: https://img.shields.io/npm/v/serverless-aws-function-url-custom-domain
+[weekly-badge]: https://img.shields.io/npm/dw/serverless-aws-function-url-custom-domain
+[monthly-badge]: https://img.shields.io/npm/dm/serverless-aws-function-url-custom-domain
+[yearly-badge]: https://img.shields.io/npm/dy/serverless-aws-function-url-custom-domain
+[ci]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/actions/workflows/main.yml
+[ci-badge]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/actions/workflows/main.yml/badge.svg?branch=main
+[codeql]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/actions/workflows/codeql.yml
+[codeql-badge]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/actions/workflows/codeql.yml/badge.svg?branch=main
+[fossa]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/actions/workflows/fossa.yml
+[fossa-badge]: https://img.shields.io/github/actions/workflow/status/wangsha/serverless-aws-function-url-custom-domain/fossa.yml?branch=main&label=FOSSA
+[scorecard]: https://scorecard.dev/viewer/?uri=github.com/wangsha/serverless-aws-function-url-custom-domain
+[scorecard-badge]: https://api.scorecard.dev/projects/github.com/wangsha/serverless-aws-function-url-custom-domain/badge
+[context7]: https://context7.com/wangsha/serverless-aws-function-url-custom-domain
+[context7-badge]: https://img.shields.io/badge/Context7-docs-00875A
+[license-badge]: https://img.shields.io/badge/license-MIT-brightgreen
+[function-urls]: https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html
+[serverless]: https://www.serverless.com/framework
+[security-policy]: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html
+[walkthrough]: https://medium.com/@walid.karray/configuring-a-custom-domain-for-aws-lambda-function-url-with-serverless-framework-c0d78abdc253

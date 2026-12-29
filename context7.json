@@ -1,0 +1,18 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Serverless AWS Function URL Custom Domain",
+  "description": "Serverless Framework plugin that gives AWS Lambda function URLs a custom domain with CloudFront and Route 53, without API Gateway.",
+  "excludeFiles": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "rules": [
+    "Put all settings under custom.urlDomain in serverless.yml, and set url: true on the function.",
+    "The ACM certificate must be in us-east-1, whatever region the service uses.",
+    "Use domains (a list). The old apiDomain setting is not supported.",
+    "Only one function URL per service gets the custom domain.",
+    "Never use an origin request policy that forwards the Host header, because Lambda function URLs reject it.",
+    "originRequestPolicyId requires cachePolicyId.",
+    "A web ACL set with webAclId must have CLOUDFRONT scope and be created in us-east-1."
+  ]
+}

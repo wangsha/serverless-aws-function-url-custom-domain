@@ -1,16 +1,16 @@
 {
   "name": "serverless-aws-function-url-custom-domain",
   "version": "0.9.32",
-  "description": "Serverless AWS Lambda URL custom domain configuration via cloudfront distribution and route 53.",
+  "description": "Serverless Framework plugin that gives AWS Lambda function URLs a custom domain with CloudFront and Route 53, without API Gateway.",
   "main": "index.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/wangsha/serverless-aws-function-url-custom-domain"
+    "url": "git+https://github.com/wangsha/serverless-aws-function-url-custom-domain.git"
   },
   "scripts": {
-    "test": "npm run test-lint && npm run test-unit",
-    "test-lint": "eslint *.js",
-    "test-unit": "./node_modules/mocha/bin/mocha.js index.test.js"
+    "lint": "eslint . && prettier --check \"*.js\"",
+    "format": "prettier --write \"*.js\"",
+    "test": "node --test"
   },
   "author": "wangsha",
   "keywords": [
@@ -22,24 +22,35 @@
     "aws",
     "aws lambda",
     "amazon web services",
-    "serverless.com"
+    "serverless.com",
+    "custom domain",
+    "lambda function url",
+    "route53",
+    "waf"
   ],
-  "dependencies": {
-    "js-yaml": "^4.1.0",
-    "lodash": "^4.17.21",
-    "mustache": "^4.2.0"
-  },
   "peerDependencies": {
     "serverless": "3.x"
   },
   "engines": {
-    "node": ">=10.0"
+    "node": ">=18"
   },
   "license": "MIT",
   "devDependencies": {
-    "eslint": "^8.17.0",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-plugin-import": "^2.26.0",
-    "mocha": "^10.0.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  },
+  "homepage": "https://github.com/wangsha/serverless-aws-function-url-custom-domain#readme",
+  "bugs": {
+    "url": "https://github.com/wangsha/serverless-aws-function-url-custom-domain/issues"
+  },
+  "files": [
+    "index.js"
+  ],
+  "peerDependenciesMeta": {
+    "serverless": {
+      "optional": true
+    }
   }
 }
