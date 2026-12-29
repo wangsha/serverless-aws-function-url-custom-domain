@@ -1,5 +1,6 @@
 # serverless-aws-function-url-custom-domain
 
+[![Serverless Framework 3 and 4][serverless-badge]][serverless]
 [![npm version][version-badge]][npm]
 [![Weekly downloads][weekly-badge]][npm]
 [![Monthly downloads][monthly-badge]][npm]
@@ -9,7 +10,7 @@
 [![FOSSA license scan][fossa-badge]][fossa]
 [![OpenSSF Scorecard][scorecard-badge]][scorecard]
 [![Context7 docs][context7-badge]][context7]
-[![MIT license][license-badge]](LICENSE)
+[![MIT license][license-badge]][license]
 
 Give an AWS Lambda [function URL][function-urls] your own domain, without API
 Gateway. This [Serverless Framework][serverless] plugin adds a CloudFront
@@ -187,7 +188,7 @@ Add a custom domain to my Lambda function URL with
 serverless-aws-function-url-custom-domain. use context7
 ```
 
-Agents working on the plugin itself should follow [AGENTS.md](AGENTS.md).
+Agents working on the plugin itself should follow [AGENTS.md][agents].
 
 ## Download stats
 
@@ -203,7 +204,7 @@ npm test
 ```
 
 Merging to `main` publishes a new version to npm. Report vulnerabilities as
-described in [SECURITY.md](SECURITY.md).
+described in [SECURITY.md][security].
 
 ## References
 
@@ -212,7 +213,7 @@ described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT][license]
 
 [npm]: https://www.npmjs.com/package/serverless-aws-function-url-custom-domain
 [stats]: https://npm-stat.com/charts.html?package=serverless-aws-function-url-custom-domain
@@ -233,5 +234,9 @@ described in [SECURITY.md](SECURITY.md).
 [license-badge]: https://img.shields.io/badge/license-MIT-brightgreen
 [function-urls]: https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html
 [serverless]: https://www.serverless.com/framework
+[serverless-badge]: https://img.shields.io/badge/serverless-3%20%7C%204-FD5750
+[license]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/blob/main/LICENSE
+[agents]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/blob/main/AGENTS.md
+[security]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/blob/main/SECURITY.md
 [security-policy]: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html
 [walkthrough]: https://medium.com/@walid.karray/configuring-a-custom-domain-for-aws-lambda-function-url-with-serverless-framework-c0d78abdc253
