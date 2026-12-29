@@ -1,18 +1,49 @@
 name: CI
+
 on:
   push:
-    branches: [ diag/npm-oidc-dry-run ]
-permissions:
-  contents: read
-  id-token: write
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: 'Log level'
+        required: true
+        default: 'warning'
+
 jobs:
-  diagnose:
+  test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --legacy-peer-deps
+      - run: npm run test-unit
+
+  publish:
+    # Never publish from pull requests or other branches.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the version bump and tag
+      id-token: write # npm trusted publishing
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24
-      - run: |
-          [ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ] && echo "id-token available" || echo "id-token MISSING"
-          npm publish --dry-run --loglevel verbose
+          node-version: 24 # trusted publishing needs npm 11.5.1 or later
+      - name: 'Automated Version Bump'
+        uses: phips28/gh-action-bump-version@63bc5b97aade4390bf3f33416b8adb891a0f28d7 # master, 2026-09-14
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          commit-message: 'CI: bumps version to {{version}} [skip ci]'
+      # Authenticates through the trusted publisher configured on npmjs.com.
+      # That configuration refers to this file by name, so do not rename it.
+      - run: npm publish
