@@ -210,7 +210,7 @@ class ServerlessAWSFunctionURLCustomDomainPlugin {
       .getPlugins()
       .find((plugin) => plugin.constructor.name === "AwsInfo");
     const output = awsInfo?.gatheredData?.outputs?.find(
-      ({ OutputKey }) => OutputKey === "CloudFrontDistributionDomain",
+      (item) => item.OutputKey === "CloudFrontDistributionDomain",
     );
 
     if (output?.OutputValue) {
