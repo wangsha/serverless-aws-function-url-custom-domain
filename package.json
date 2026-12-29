@@ -42,7 +42,7 @@
     "globals": "^17.15.1",
     "prettier": "^3.10.3"
   },
-  "homepage": "https://github.com/wangsha/serverless-aws-function-url-custom-domain#readme",
+  "homepage": "https://wangsha-serverless-aws-function-url-cust.docs7.io/",
   "bugs": {
     "url": "https://github.com/wangsha/serverless-aws-function-url-custom-domain/issues"
   },
