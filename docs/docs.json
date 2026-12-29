@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/docs7.json",
   "theme": "mint",
-  "name": "Function URL",
+  "name": "Function URL Custom Domain",
   "description": "Add a custom domain to an AWS Lambda function URL, without API Gateway.",
   "colors": {
     "primary": "#10B981",

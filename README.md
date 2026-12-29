@@ -16,6 +16,8 @@ Add a custom domain to an AWS Lambda [function URL][function-urls], without API
 Gateway. This [Serverless Framework][serverless] plugin adds a CloudFront
 distribution and Route 53 records to your service when you deploy.
 
+**[Documentation][docs]** · [Walkthrough][walkthrough] · [Release notes][releases]
+
 ```text
 app.yourdomain.com -> Route 53 -> CloudFront -> Lambda function URL
 ```
@@ -213,7 +215,6 @@ described in [SECURITY.md][security].
 
 - [AWS Lambda function URLs][function-urls]
 - [Serverless plugin directory page][directory]
-- [Release notes][releases]
 
 ## License
 
@@ -245,4 +246,5 @@ described in [SECURITY.md][security].
 [security-policy]: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html
 [directory]: https://www.serverless.com/plugins/serverless-aws-function-url-custom-domain
 [releases]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/releases
-[walkthrough]: https://github.com/wangsha/serverless-aws-function-url-custom-domain/blob/main/docs/walkthrough.mdx
+[docs]: https://wangsha-serverless-aws-function-url-cust.docs7.io/
+[walkthrough]: https://wangsha-serverless-aws-function-url-cust.docs7.io/walkthrough
