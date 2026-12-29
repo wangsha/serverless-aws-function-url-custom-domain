@@ -26,7 +26,7 @@ app.yourdomain.com -> Route 53 -> CloudFront -> Lambda function URL
 
 ## Requirements
 
-- Serverless Framework 3
+- Serverless Framework 3 or 4
 - Node.js 18 or later
 - An AWS Certificate Manager certificate for your domains, **in `us-east-1`**.
   CloudFront requires that region, whichever one your service uses.
