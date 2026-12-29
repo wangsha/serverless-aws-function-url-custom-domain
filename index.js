@@ -199,8 +199,7 @@ class ServerlessAWSFunctionURLCustomDomainPlugin {
       template,
       buildCloudFrontResources(config, functionUrlResourceName),
     );
-    const { route53 = true } = config;
-    if (route53) {
+    if (config.route53 === undefined || config.route53) {
       deepMerge(template, buildRoute53Resources(config));
     }
     return template;
