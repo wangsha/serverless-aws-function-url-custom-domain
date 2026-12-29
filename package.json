@@ -16,6 +16,7 @@
   "keywords": [
     "serverless",
     "serverless plugin",
+    "serverless-plugin",
     "cloudfront",
     "function url",
     "lambda",
